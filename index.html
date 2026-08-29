@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PixelStore — Boutique gaming & setup</title>
+<meta name="description" content="Boutique gaming : claviers, souris, casques et manettes avec panier interactif en JavaScript." />
+<style>
+  :root{--bg:#0b0f14;--panel:#121a23;--acid:#b8ff2e;--muted:#7f93a6}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:system-ui,sans-serif;background:var(--bg);color:#e7f0f7}
+  header{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;border-bottom:1px solid #1c2733;position:sticky;top:0;background:rgba(11,15,20,.92);backdrop-filter:blur(8px);z-index:9}
+  .logo{font-weight:800;font-size:20px}.logo span{color:var(--acid)}
+  .cartbtn{background:var(--acid);color:#0b0f14;border:none;padding:10px 18px;border-radius:10px;font-weight:800;cursor:pointer}
+  .hero{padding:60px 24px;text-align:center;background:linear-gradient(180deg,#12202b,var(--bg))}
+  .hero h1{font-size:clamp(30px,5vw,52px)}
+  .hero p{color:var(--muted);margin-top:12px}
+  main{max-width:1080px;margin:0 auto;padding:40px 24px;display:grid;gap:26px;grid-template-columns:1fr}
+  .filters{display:flex;gap:10px;flex-wrap:wrap}
+  .filters button{background:transparent;border:1px solid #24313f;color:var(--muted);padding:9px 16px;border-radius:999px;cursor:pointer;font-size:14px}
+  .filters button.on{background:var(--acid);color:#0b0f14;border-color:var(--acid);font-weight:700}
+  .grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+  .prod{background:var(--panel);border:1px solid #1e2a36;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px}
+  .thumb{height:110px;border-radius:12px;background:linear-gradient(135deg,#1d2b39,#2a3d4f);display:grid;place-items:center;font-size:38px}
+  .prod h3{font-size:15px}
+  .prod small{color:var(--muted)}
+  .prod strong{color:var(--acid);font-size:17px}
+  .add{margin-top:auto;background:#1d2b39;border:1px solid #2b3b4b;color:#e7f0f7;padding:10px;border-radius:10px;cursor:pointer;font-weight:600}
+  .add:hover{background:var(--acid);color:#0b0f14}
+  aside{position:fixed;right:0;top:0;height:100%;width:320px;background:var(--panel);border-left:1px solid #1e2a36;padding:22px;transform:translateX(100%);transition:.25s;overflow:auto}
+  aside.open{transform:none}
+  aside h2{font-size:18px;margin-bottom:14px}
+  .line{display:flex;justify-content:space-between;font-size:14px;padding:10px 0;border-bottom:1px solid #1e2a36}
+  .total{margin-top:16px;font-size:18px;font-weight:800;display:flex;justify-content:space-between}
+  .close{position:absolute;top:14px;right:16px;background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer}
+  footer{border-top:1px solid #1c2733;padding:24px;text-align:center;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">PIXEL<span>STORE</span></div>
+  <button class="cartbtn" onclick="document.getElementById('cart').classList.add('open')">Panier (<span id="count">0</span>)</button>
+</header>
+
+<div class="hero">
+  <h1>Ton setup, niveau pro.</h1>
+  <p>Périphériques gaming livrés partout en Tunisie en 48h.</p>
+</div>
+
+<main>
+  <div class="filters" id="filters"></div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<aside id="cart">
+  <button class="close" onclick="document.getElementById('cart').classList.remove('open')">×</button>
+  <h2>Mon panier</h2>
+  <div id="lines"></div>
+  <div class="total"><span>Total</span><span id="total">0 DT</span></div>
+  <button class="cartbtn" style="width:100%;margin-top:16px" onclick="alert('Commande simulée — merci !')">Commander</button>
+</aside>
+
+<footer>PixelStore · démo front-end HTML / CSS / JS · Tunis</footer>
+<script>
+const P=[
+ {n:"Clavier mécanique K80",c:"Claviers",p:189,i:"⌨️"},
+ {n:"Clavier 60% Nova",c:"Claviers",p:145,i:"⌨️"},
+ {n:"Souris ultra-light 58g",c:"Souris",p:129,i:"🖱️"},
+ {n:"Souris MMO 12 boutons",c:"Souris",p:159,i:"🖱️"},
+ {n:"Casque 7.1 SurroundX",c:"Casques",p:210,i:"🎧"},
+ {n:"Casque sans fil AirPlay",c:"Casques",p:299,i:"🎧"},
+ {n:"Manette Pro Hall Effect",c:"Manettes",p:175,i:"🎮"},
+ {n:"Volant Force RS",c:"Manettes",p:790,i:"🎮"}
+];
+const cats=["Tous",...new Set(P.map(p=>p.c))];
+let cart=[],cur="Tous";
+const $=id=>document.getElementById(id);
+$("filters").innerHTML=cats.map(c=>`<button data-c="${c}">${c}</button>`).join('');
+$("filters").onclick=e=>{if(e.target.dataset.c){cur=e.target.dataset.c;render();}};
+function render(){
+  [...$("filters").children].forEach(b=>b.classList.toggle('on',b.dataset.c===cur));
+  $("grid").innerHTML=P.filter(p=>cur==="Tous"||p.c===cur).map((p,i)=>
+   `<div class="prod"><div class="thumb">${p.i}</div><h3>${p.n}</h3><small>${p.c}</small><strong>${p.p} DT</strong>
+    <button class="add" onclick="add('${p.n}',${p.p})">Ajouter</button></div>`).join('');
+}
+function add(n,p){cart.push({n,p});draw();$("cart").classList.add('open');}
+function draw(){
+  $("count").textContent=cart.length;
+  $("lines").innerHTML=cart.length?cart.map((c,i)=>`<div class="line"><span>${c.n}</span><span>${c.p} DT</span></div>`).join(''):'<p style="color:var(--muted);font-size:14px">Panier vide.</p>';
+  $("total").textContent=cart.reduce((s,c)=>s+c.p,0)+" DT";
+}
+render();draw();
+</script>
+</body>
+</html>
